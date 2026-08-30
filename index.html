@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>กะดึกร้านสะดวกซื้อ (Mobile Edition)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Chakra Petch', sans-serif; user-select: none; -webkit-user-select: none; }
+    body { width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; background-color: #f2ce93; overflow: hidden; touch-action: none; }
+
+    .main-container {
+      position: relative;
+      width: 100%; max-width: 960px; height: 540px;
+      background-color: #f6d49d; background-size: cover; background-position: center;
+      display: flex; justify-content: center; align-items: center;
+      border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* UI ด้านบน */
+    .time-ui {
+      position: absolute; top: 15px; left: 15px;
+      background: #1a237e; color: #fff; padding: 6px 14px;
+      border-radius: 20px; font-size: 1rem; font-weight: bold; z-index: 50;
+      border: 2px solid #fff; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .holding-item-ui {
+      position: absolute; top: 15px; left: 160px;
+      background: rgba(0, 0, 0, 0.75); color: #fff; padding: 6px 14px;
+      border-radius: 20px; font-size: 1rem; font-weight: bold; z-index: 50; border: 2px solid #fff;
+    }
+
+    .earnings-ui {
+      position: absolute; top: 15px; left: 370px;
+      background: #2e7d32; color: #fff; padding: 6px 14px;
+      border-radius: 20px; font-size: 1rem; font-weight: bold; z-index: 50;
+      border: 2px solid #fff; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .pause-btn-ui {
+      position: absolute; top: 15px; right: 170px;
+      background: #ff5722; color: #fff; padding: 6px 14px;
+      border-radius: 20px; font-size: 1rem; font-weight: bold; z-index: 50;
+      border: 2px solid #fff; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .customer-notify-ui {
+      position: absolute; top: 15px; right: 15px;
+      background: #ff9800; color: #fff; padding: 6px 14px;
+      border-radius: 20px; font-size: 1rem; font-weight: bold; z-index: 50;
+      border: 2px solid #fff; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .toast-msg {
+      position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+      background-color: #ff3333; color: white; padding: 8px 24px;
+      border-radius: 20px; font-size: 1.2rem; font-weight: bold; z-index: 250;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3); text-align: center;
+    }
+
+    .login-btn, .back-btn {
+      position: absolute; top: 25px; right: 25px; background-color: #b5c4d4; color: #000;
+      border: none; padding: 8px 24px; font-size: 1.5rem; font-weight: bold; border-radius: 20px; cursor: pointer; z-index: 3;
+    }
+    .back-btn { right: auto; left: 25px; z-index: 12; }
+    .menu-box { display: flex; flex-direction: column; align-items: center; gap: 15px; z-index: 2; }
+    .game-title { font-size: 2.8rem; font-weight: bold; color: #000; margin-bottom: 10px; }
+    .button-group { display: flex; flex-direction: column; gap: 15px; width: 320px; }
+    .menu-btn { background-color: #c4d3e2; color: #000; border: none; padding: 10px 0; font-size: 1.8rem; font-weight: bold; border-radius: 20px; cursor: pointer; }
+
+    /* Modal หน้าจอต่างๆ */
+    .modal-overlay {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.4); display: flex; justify-content: center; align-items: center; z-index: 150;
+    }
+    .modal-box {
+      background-color: #c8d4e0; width: 60%; height: 75%; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 20px; text-align: center;
+    }
+    .modal-title { font-size: 2rem; font-weight: bold; }
+    .name-input { width: 75%; height: 55px; background-color: #6b6b6b; border: none; border-radius: 16px; padding: 0 20px; font-size: 1.5rem; color: #fff; text-align: center; outline: none; }
+    .submit-btn { background-color: #72db51; color: #000; border: none; width: 50%; padding: 12px 0; font-size: 1.8rem; font-weight: bold; border-radius: 20px; cursor: pointer; }
+
+    /* Multiplayer Lobby Screen Design */
+    .multiplayer-screen {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: #f6d49d; z-index: 100; display: flex; justify-content: flex-end; align-items: center;
+      padding: 20px; box-sizing: border-box;
+    }
+    .lobby-back-btn {
+      position: absolute; top: 20px; left: 20px;
+      background-color: #c4d3e2; color: #000; border: none;
+      padding: 12px 30px; font-size: 1.8rem; font-weight: bold; border-radius: 18px; cursor: pointer;
+    }
+    .room-list-box {
+      width: 65%; height: 70%; background-color: #c4d3e2; border-radius: 24px;
+      padding: 25px; display: flex; flex-direction: column; justify-content: flex-start;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 60px;
+    }
+    .room-list-header { font-size: 2rem; font-weight: bold; color: #000; margin-bottom: 15px; text-align: left; }
+    .room-container {
+      width: 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .room-card {
+      background-color: #ffffff; padding: 15px 20px; border-radius: 14px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 1.4rem; font-weight: bold;
+    }
+    .join-btn {
+      background-color: #72db51; border: none; padding: 6px 20px; border-radius: 12px;
+      font-size: 1.2rem; font-weight: bold; cursor: pointer;
+    }
+    .empty-room-text { font-size: 1.4rem; color: #666; margin-top: 40px; text-align: center; }
+    .lobby-action-btns {
+      position: absolute; bottom: 20px; right: 20px; width: 65%;
+      display: flex; gap: 20px; justify-content: space-between;
+    }
+    .lobby-btn {
+      flex: 1; background-color: #c4d3e2; color: #000; border: none;
+      padding: 16px 0; font-size: 1.8rem; font-weight: bold; border-radius: 20px; cursor: pointer; text-align: center;
+    }
+
+    .role-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #f6d49d; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 30px; z-index: 5; }
+
+    .game-viewport { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; background-color: #5bb343; z-index: 20; }
+    .map-world { position: absolute; width: 1600px; height: 900px; background-color: #ff5e36; border: 20px solid #7ed957; box-sizing: border-box; }
+    .store-area { position: absolute; top: 50px; left: 50px; width: 1500px; height: 800px; background-color: #9e9e9e; border: 8px solid #000; }
+
+    .shelf-container {
+      position: absolute; background-color: #ffffff; border-radius: 25px; border: 4px solid #cccccc;
+      box-shadow: 0 6px 0 #888888; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      font-size: 1.1rem; font-weight: bold; color: #333; text-align: center;
+    }
+    .shelf-h { width: 350px; height: 65px; }
+    .shelf-v { width: 85px; height: 400px; }
+
+    .counter {
+      position: absolute; bottom: 60px; left: 450px; width: 380px; height: 80px;
+      background-color: #ffffff; border-radius: 20px; border: 4px solid #ccc;
+      display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.2rem;
+    }
+
+    .fridge-side { position: absolute; top: 50px; right: 0; width: 90px; height: 380px; background-color: #ffffff; border-radius: 20px 0 0 20px; border: 4px solid #ccc; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; }
+    .storage-door { position: absolute; bottom: 120px; right: 0; width: 80px; height: 160px; background-color: #b0bec5; border: 3px solid #000; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; writing-mode: vertical-rl; }
+    .glass-door { position: absolute; top: 250px; left: 0; width: 15px; height: 250px; background-color: #4dd0e1; border: 2px solid #00bcd4; }
+
+    .player { position: absolute; width: 40px; height: 40px; background-color: #757575; border: 3px solid #424242; border-radius: 50%; transform: translate(-50%, -50%); z-index: 100; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+    .customer { position: absolute; width: 40px; height: 40px; background-color: #4caf50; border: 3px solid #1b5e20; border-radius: 50%; transform: translate(-50%, -50%); z-index: 90; box-shadow: 0 4px 8px rgba(0,0,0,0.3); transition: left 0.05s linear, top 0.05s linear; }
+
+    .stock-badge { font-size: 0.85rem; color: #d32f2f; margin-top: 2px; }
+    .price-badge { font-size: 0.85rem; color: #2e7d32; font-weight: bold; }
+
+    .storage-room-view { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #7ed957; display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 30; }
+    .storage-inner { position: relative; width: 100%; height: 100%; background-color: #c0cbdc; display: flex; justify-content: center; align-items: center; }
+    .boxes-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 30px 40px; width: 75%; height: 70%; }
+    .item-box { background-color: #f6ca85; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-size: 1.6rem; font-weight: bold; color: #000; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    .exit-storage-btn { position: absolute; bottom: 20px; left: 20px; background-color: #b5c4d4; color: #000; border: none; padding: 8px 24px; font-size: 1.4rem; font-weight: bold; border-radius: 16px; cursor: pointer; }
+
+    .restock-view { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #7ed957; display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 40; }
+    .restock-inner { position: relative; width: 100%; height: 100%; background-color: #ffffff; border-radius: 20px; display: flex; padding: 30px; gap: 30px; }
+    .shelf-side { flex: 1; border: 3px solid #e0e0e0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-around; background-color: #fcfcfc; }
+    .shelf-row { display: flex; justify-content: space-around; background: #dcdcdc; padding: 15px; border-radius: 8px; }
+    .shelf-slot { width: 80px; height: 50px; background-color: #e0e0e0; display: flex; justify-content: center; align-items: center; font-size: 0.85rem; font-weight: bold; border-radius: 6px; border: 2px dashed #a0a0a0; cursor: pointer; user-select: none; }
+    .shelf-slot.selectable { border: 2px dashed #2196f3; background-color: #e3f2fd; }
+    .shelf-slot.filled { border: 1px solid #d4a359; cursor: default; }
+    .box-side { width: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+    .box-container { width: 240px; min-height: 200px; background-color: #e0b070; border: 4px solid #b88344; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 10px; padding: 15px; justify-content: center; align-content: center; }
+    .box-item-chip { padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; font-weight: bold; color: #000; cursor: pointer; user-select: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    .box-item-chip.selected { outline: 3px solid #000; transform: scale(1.1); }
+    .shelf-label-tag { position: absolute; top: 10px; right: 10px; background-color: #ffffff; border: 2px solid #ccc; padding: 5px 25px; font-size: 1.4rem; font-weight: bold; }
+
+    .checkout-view {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: #7ed957; display: flex; justify-content: center; align-items: center;
+      padding: 15px; z-index: 60;
+    }
+    .checkout-board {
+      position: relative; width: 100%; height: 100%; background-color: #ffffff;
+      border-radius: 20px; border: 6px solid #a0a0a0; padding: 15px;
+      display: flex; gap: 15px;
+    }
+    .checkout-items-area {
+      flex: 1; background-color: #dcdcdc; border-radius: 12px; padding: 15px;
+      display: flex; flex-wrap: wrap; gap: 15px; align-content: flex-start;
+    }
+    .item-on-counter {
+      width: 100px; height: 100px; background-color: #2b5cd9; color: #fff;
+      display: flex; justify-content: center; align-items: center; text-align: center;
+      font-size: 1rem; font-weight: bold; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+    .checkout-calc-area { width: 320px; display: flex; flex-direction: column; gap: 10px; }
+    .calc-display { background-color: #cfd8dc; border-radius: 8px; padding: 15px; font-size: 1.3rem; font-weight: bold; }
+    .cash-drawer { background-color: #424242; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .banknotes-row { display: flex; justify-content: space-between; gap: 5px; }
+    .banknote-btn { flex: 1; height: 45px; border: none; border-radius: 4px; font-size: 1.1rem; font-weight: bold; color: #000; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+    .b-20 { background-color: #8bc34a; }
+    .b-50 { background-color: #00bcd4; }
+    .b-100 { background-color: #e91e63; color: #fff; }
+    .b-500 { background-color: #9c27b0; color: #fff; }
+    .b-1000 { background-color: #ffcc80; }
+
+    .coins-row { display: flex; justify-content: space-around; }
+    .coin-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background-color: #e0e0e0; font-size: 1.2rem; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 3px 0 #9e9e9e; }
+    .coin-2 { background-color: #fbc02d; }
+
+    .pay-hand-view {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      z-index: 70; cursor: pointer;
+    }
+    .pay-hand-img { max-width: 80%; max-height: 70%; object-fit: contain; }
+
+    .card-terminal-box { width: 100%; height: 100%; background: #fdf5e6; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 10px; position: relative; border: 2px solid #ddd; }
+    .edc-device { position: relative; width: 170px; background-color: #f3e5ab; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 6px 12px rgba(0,0,0,0.15); border: 1px solid #e0d090; margin-top: 40px; }
+    .inserted-credit-card { position: absolute; top: -35px; width: 120px; height: 70px; background: linear-gradient(135deg, #f3d052, #d49f22); border-radius: 6px; border: 1px solid #b8860b; padding: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); display: flex; flex-direction: column; justify-content: space-between; z-index: 2; }
+    .card-chip { width: 20px; height: 15px; background: #e0a816; border-radius: 3px; border: 1px solid #a67c00; }
+    .card-title { font-size: 0.65rem; font-weight: bold; color: #5a3d00; text-align: right; }
+    .card-numbers { font-size: 0.6rem; font-family: monospace; color: #3b2800; font-weight: bold; letter-spacing: 1px; }
+
+    .edc-screen { width: 100%; height: 75px; background: #5c6bc0; border-radius: 6px; display: flex; justify-content: center; align-items: center; color: #fff; font-size: 1.1rem; font-weight: bold; margin-top: 30px; margin-bottom: 12px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); text-align: center; padding: 5px; }
+    .edc-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+    .edc-key { aspect-ratio: 1; border-radius: 50%; border: none; background-color: #e0ca65; font-size: 0.9rem; font-weight: bold; color: #3d3100; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 2px 0 #b5a042; }
+    .edc-key:active { transform: translateY(2px); box-shadow: none; }
+    .edc-key.btn-del { background-color: #ff4d4d; color: #fff; box-shadow: 0 2px 0 #cc0000; }
+    .edc-key.btn-ok { background-color: #b2ff59; color: #000; box-shadow: 0 2px 0 #7ecb20; font-weight: bold; }
+
+    /* Mobile Virtual Joystick UI */
+    #mobile-controls {
+      position: absolute;
+      bottom: 25px;
+      left: 25px;
+      width: 120px;
+      height: 120px;
+      z-index: 300;
+      touch-action: none;
+    }
+    .joystick-base {
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.25);
+      border: 3px solid rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      position: relative;
+    }
+    .joystick-stick {
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      position: absolute;
+      top: 35px;
+      left: 35px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-container">
+    <div class="time-ui hidden" id="timeUi">เวลา: <span id="gameClockText">00:00</span> น.</div>
+    <div class="holding-item-ui hidden" id="holdingUi">กำลังถือ: <span id="holdingName">ไม่มี</span> (<span id="holdingCount">0</span>)</div>
+    <div class="earnings-ui hidden" id="earningsUi">ยอดขายรวม: <span id="totalEarningsText">0</span> บาท</div>
+    <button class="pause-btn-ui hidden" id="pauseBtn">⏸ หยุดเกม</button>
+    <div class="customer-notify-ui hidden" id="customerNotifyUi">มีลูกค้ารอคิว: <span id="queueCountText">0</span> คน</div>
+    <div class="toast-msg hidden" id="toastMsg">ผิดเชล!</div>
+
+    <button class="login-btn" id="openLogin">ลงชื่อเข้าเล่น</button>
+
+    <div class="menu-box" id="mainMenu">
+      <h1 class="game-title">กะดึกร้านสะดวกซื้อ</h1>
+      <div class="button-group">
+        <button class="menu-btn" id="singlePlayerBtn">เล่นคนเดียว</button>
+        <button class="menu-btn" id="multiPlayerBtn">เล่นหลายคน</button>
+        <button class="menu-btn">ออก</button>
+      </div>
+    </div>
+
+    <!-- Modal Login -->
+    <div class="modal-overlay hidden" id="loginModal">
+      <button class="back-btn" id="closeLogin">กลับ</button>
+      <div class="modal-box">
+        <h2 class="modal-title">ชื่อใช้แสดงในเกมส์</h2>
+        <input type="text" class="name-input" id="usernameInput">
+        <button class="submit-btn" id="submitLogin">ยืนยัน</button>
+      </div>
+    </div>
+
+    <!-- Modal Success -->
+    <div class="modal-overlay hidden" id="successModal">
+      <button class="back-btn" id="closeSuccess">กลับ</button>
+      <div class="modal-box">
+        <h2 class="modal-title">สำเร็จชื่อในเกม<br>ของท่านถูกบันทึกแล้ว</h2>
+      </div>
+    </div>
+
+    <!-- Multiplayer Lobby Screen -->
+    <div class="multiplayer-screen hidden" id="multiplayerLobby">
+      <button class="lobby-back-btn" id="exitLobbyBtn">กลับ</button>
+      <div class="room-list-box">
+        <div class="room-list-header">ห้องของ</div>
+        <div class="room-container" id="roomContainer">
+          <div class="empty-room-text" id="emptyRoomText">ยังไม่มีห้องที่ถูกสร้าง</div>
+        </div>
+      </div>
+      <div class="lobby-action-btns">
+        <button class="lobby-btn" id="createRoomBtn">สร้างห้อง</button>
+        <button class="lobby-btn" id="quickPlayBtn">เล่นอย่างรวดเร็ว</button>
+      </div>
+    </div>
+
+    <!-- Modal Pause (หยุดเกม) -->
+    <div class="modal-overlay hidden" id="pauseModal" style="z-index: 350;">
+      <div class="modal-box" style="background-color: #ffffff; width: 40%; height: 50%;">
+        <h2 class="modal-title" style="font-size: 2.5rem; color: #ff5722;">⏸ พักเกม</h2>
+        <div style="display: flex; flex-direction: column; gap: 15px; width: 80%; margin-top: 10px;">
+          <button class="submit-btn" id="resumeBtn" style="width: 100%;">เล่นต่อ</button>
+          <button class="submit-btn" id="quitToMenuBtn" style="width: 100%; background-color: #ff4d4d; color: #fff;">ออกสู่หน้าหลัก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Shift End -->
+    <div class="modal-overlay hidden" id="shiftEndModal" style="z-index: 350;">
+      <div class="modal-box" style="background-color: #ffffff; width: 70%; height: 80%;">
+        <h2 class="modal-title" style="color: #2e7d32; font-size: 2.5rem;">☀️ หมดเวลาทำงาน (05:00 น.)</h2>
+        <p style="font-size: 1.8rem; margin: 10px 0;">คุณผ่านการทำงานกะดึกเรียบร้อยแล้ว!</p>
+        <div style="background-color: #f0f0f0; padding: 20px; border-radius: 12px; width: 80%; font-size: 1.5rem; text-align: left; line-height: 1.8;">
+          <div><b>ชื่อพนักงาน:</b> <span id="summaryName">พนักงาน</span></div>
+          <div><b>ยอดขายรวมคืนนี้:</b> <span id="summaryEarnings">0</span> บาท</div>
+        </div>
+        <button class="submit-btn" style="margin-top: 15px;" id="backToMenuBtn">กลับสู่หน้าหลัก</button>
+      </div>
+    </div>
+
+    <!-- Modal Pricing System -->
+    <div class="modal-overlay hidden" id="pricingModal" style="z-index: 150;">
+      <div class="modal-box" style="background-color: #ffffff; width: 50%; height: 60%;">
+        <h2 class="modal-title" id="priceShelfTitle">ตั้งราคาสินค้า</h2>
+        <div style="font-size: 1.4rem; margin-top: 10px;">
+          ราคาปัจจุบัน: <span id="currentPriceVal" style="color:#2e7d32; font-weight:bold;">0</span> บาท
+        </div>
+        <input type="number" class="name-input" id="priceInput" placeholder="ใส่ราคาใหม่..." style="background-color: #333; margin-top: 15px;">
+        <div style="display:flex; gap:15px; width:80%; margin-top:20px;">
+          <button class="submit-btn" id="savePriceBtn" style="flex:1;">บันทึกราคา</button>
+          <button class="submit-btn" id="closePriceBtn" style="flex:1; background-color:#ff4d4d; color:#fff;">ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role Screen -->
+    <div class="role-screen hidden" id="roleScreen">
+      <button class="back-btn" id="closeRole">กลับ</button>
+      <h2 style="font-size:3rem; font-weight:bold;">บทบาท</h2>
+      <h1 style="font-size:3.2rem; font-weight:bold; color:#55b6ff;">พนักงานในร้าน</h1>
+      <p style="font-size:2.6rem; font-weight:bold;">เริ่มงาน 00:00 น. ถึง 05:00 น.</p>
+    </div>
+
+    <!-- Game Viewport -->
+    <div class="game-viewport hidden" id="gameViewport">
+      <div class="map-world" id="mapWorld">
+        <div class="store-area">
+          <div class="shelf-container shelf-h" id="shelf1" style="top: 80px; left: 100px;">
+            <div>เชลที่ 1 (บะหมี่)</div>
+            <div class="price-badge" id="price-1">15 บาท</div>
+            <div class="stock-badge" id="badge-1">0/16</div>
+          </div>
+          <div class="shelf-container shelf-h" id="shelf2" style="top: 250px; left: 100px;">
+            <div>เชลที่ 2 (ขนม)</div>
+            <div class="price-badge" id="price-2">20 บาท</div>
+            <div class="stock-badge" id="badge-2">0/16</div>
+          </div>
+          <div class="shelf-container shelf-h" id="shelf3" style="top: 80px; left: 550px;">
+            <div>เชลที่ 3 (อาหารสำเร็จรูป)</div>
+            <div class="price-badge" id="price-3">45 บาท</div>
+            <div class="stock-badge" id="badge-3">0/16</div>
+          </div>
+          <div class="shelf-container shelf-h" id="shelf4" style="top: 250px; left: 550px;">
+            <div>เชลที่ 4 (อาหารกระป๋อง)</div>
+            <div class="price-badge" id="price-4">30 บาท</div>
+            <div class="stock-badge" id="badge-4">0/16</div>
+          </div>
+          <div class="shelf-container shelf-v" id="shelf5" style="top: 100px; left: 1050px;">
+            <div>เชล 5 (น้ำ)</div>
+            <div class="price-badge" id="price-5">10 บาท</div>
+            <div class="stock-badge" id="badge-5">0/16</div>
+          </div>
+
+          <div class="counter" id="counterZone">เคาน์เตอร์คิดเงิน</div>
+
+          <div class="fridge-side" id="shelf6">
+            <div>เชล 6 (เครื่องดื่ม)</div>
+            <div class="price-badge" id="price-6">25 บาท</div>
+            <div class="stock-badge" id="badge-6">0/16</div>
+          </div>
+
+          <div class="storage-door">ห้องเก็บของ</div>
+          <div class="glass-door"></div>
+        </div>
+
+        <div class="player" id="player"></div>
+        <div id="customersContainer"></div>
+      </div>
+    </div>
+
+    <!-- Storage View -->
+    <div class="storage-room-view hidden" id="storageRoomView">
+      <div class="storage-inner">
+        <button class="exit-storage-btn" id="exitStorageBtn">ออกจากห้องเก็บของ</button>
+        <div class="boxes-grid">
+          <div class="item-box" data-item="บะหมี่กึ่ง" data-shelf="1">บะหมี่กึ่ง</div>
+          <div class="item-box" data-item="ขนม" data-shelf="2">ขนม</div>
+          <div class="item-box" data-item="น้ำ" data-shelf="5">น้ำ</div>
+          <div class="item-box" data-item="อาหารสำเร็จรูป" data-shelf="3">อาหารสำเร็จรูป</div>
+          <div class="item-box" data-item="เครื่องดื่ม" data-shelf="6">เครื่องดื่ม</div>
+          <div class="item-box" data-item="อาหารกระป๋อง" data-shelf="4">อาหารกระป๋อง</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Restock View -->
+    <div class="restock-view hidden" id="restockView">
+      <div class="restock-inner">
+        <button class="exit-storage-btn" id="exitRestockBtn">เสร็จสิ้น</button>
+        <div class="shelf-label-tag" id="restockTag">เชลท์</div>
+        <div class="shelf-side" id="shelfGrid"></div>
+        <div class="box-side">
+          <div id="instructionText" style="font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; text-align: center; min-height: 50px;">
+            1. คลิกเลือกสินค้าในกล่อง
+          </div>
+          <div class="box-container" id="boxContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pay Hand View -->
+    <div class="pay-hand-view hidden" id="payHandView">
+      <h2 id="payHandTitle" style="font-size:2rem; margin-bottom:20px;">ลูกค้ายื่นเงินให้คุณ (คลิกหน้าจอเพื่อดำเนินการคิดเงิน)</h2>
+      <svg class="pay-hand-img" viewBox="0 0 800 450">
+        <rect width="800" height="450" fill="#ffffff"/>
+        <rect y="0" width="800" height="40" fill="#7ed957"/>
+        <rect y="410" width="800" height="40" fill="#7ed957"/>
+        <g transform="translate(300, 20)">
+          <path d="M70,0 L130,0 L130,220 C130,220 180,240 190,290 C200,340 150,380 130,380 L110,380 C110,380 90,390 70,360 C50,390 30,380 30,380 L10,380 C-10,340 0,290 10,240 L70,220 Z" fill="#e8a87c"/>
+          
+          <g id="handCashG" transform="translate(20, 140) rotate(-15)">
+            <rect width="140" height="75" rx="5" fill="#4caf50" stroke="#2e7d32" stroke-width="3"/>
+            <text x="70" y="48" font-size="35" font-weight="bold" fill="#2e7d32" text-anchor="middle">$</text>
+          </g>
+
+          <g id="handCardG" class="hidden" transform="translate(-10, 150) rotate(-10)">
+            <rect width="160" height="95" rx="8" fill="url(#goldGradient)" stroke="#b8860b" stroke-width="2"/>
+            <text x="20" y="25" font-size="12" font-weight="bold" fill="#5a3d00">◄ CREDIT CARD</text>
+            <rect x="20" y="35" width="28" height="20" rx="3" fill="#e0a816" stroke="#a67c00" stroke-width="1"/>
+            <rect x="120" y="35" width="25" height="18" rx="4" fill="#cfd8dc" opacity="0.8"/>
+            <text x="20" y="80" font-size="12" font-weight="bold" fill="#3b2800" font-family="monospace" letter-spacing="1.5">1234 1234 1234 1234</text>
+          </g>
+
+          <defs>
+            <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f3d052" />
+              <stop offset="100%" stop-color="#d49f22" />
+            </linearGradient>
+          </defs>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Checkout View -->
+    <div class="checkout-view hidden" id="checkoutView">
+      <div class="checkout-board">
+        <button class="exit-storage-btn" id="exitCheckoutBtn" style="bottom:15px; left:15px;">ยกเลิก/ออก</button>
+
+        <div class="checkout-items-area" id="checkoutItemsArea"></div>
+
+        <div class="checkout-calc-area">
+          <div class="calc-display">
+            <div id="paymentMethodText" style="color:#d32f2f; margin-bottom:5px;">วิธีชำระ: เงินสด</div>
+            <div>รวมค่าสินค้า: <span id="totalPriceText">0</span> บาท</div>
+            <div id="custPaidRow">เงินลูกค้า: <span id="custPaidText">0</span> บาท</div>
+            <hr style="margin: 8px 0;">
+            <div id="changeRow" style="font-size: 1.6rem; color: #1565c0;">ทอน: <span id="changeText">0</span> บาท</div>
+          </div>
+
+          <div class="cash-drawer" id="cashDrawerArea">
+            <div class="banknotes-row">
+              <button class="banknote-btn b-20" onclick="addChange(20)">20</button>
+              <button class="banknote-btn b-50" onclick="addChange(50)">50</button>
+              <button class="banknote-btn b-100" onclick="addChange(100)">100</button>
+              <button class="banknote-btn b-500" onclick="addChange(500)">500</button>
+              <button class="banknote-btn b-1000" onclick="addChange(1000)">1000</button>
+            </div>
+            <div class="coins-row">
+              <button class="coin-btn" onclick="addChange(1)">1</button>
+              <button class="coin-btn coin-2" onclick="addChange(2)">2</button>
+              <button class="coin-btn" onclick="addChange(5)">5</button>
+            </div>
+            <button class="submit-btn" style="width:100%; margin-top:5px; font-size:1.3rem;" id="confirmCheckoutBtn">ยืนยันเงินทอน</button>
+          </div>
+
+          <div class="card-terminal-box hidden" id="cardTerminalArea">
+            <div class="edc-device">
+              <div class="inserted-credit-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div class="card-chip"></div>
+                  <div class="card-title">CREDIT CARD</div>
+                </div>
+                <div class="card-numbers">1234 1234 1234 1234</div>
+              </div>
+              <div class="edc-screen" id="edcScreenText">พร้อมรูดบัตร</div>
+              <div class="edc-keypad">
+                <button class="edc-key">1</button>
+                <button class="edc-key">2</button>
+                <button class="edc-key">3</button>
+                <button class="edc-key">4</button>
+                <button class="edc-key">5</button>
+                <button class="edc-key">6</button>
+                <button class="edc-key">7</button>
+                <button class="edc-key">8</button>
+                <button class="edc-key">9</button>
+                <button class="edc-key btn-del">ลบ</button>
+                <button class="edc-key">0</button>
+                <button class="edc-key btn-ok" id="edcOkBtn">✓</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- UI Joystick เดินสำหรับมือถือ (อยู่บนสุดเสมอ) -->
+    <div id="mobile-controls" class="hidden">
+      <div class="joystick-base" id="joystickBase">
+        <div class="joystick-stick" id="joystickStick"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const openLoginBtn = document.getElementById('openLogin');
+    const closeLoginBtn = document.getElementById('closeLogin');
+    const closeSuccessBtn = document.getElementById('closeSuccess');
+    const closeRoleBtn = document.getElementById('closeRole');
+    const singlePlayerBtn = document.getElementById('singlePlayerBtn');
+    const multiPlayerBtn = document.getElementById('multiPlayerBtn');
+
+    const loginModal = document.getElementById('loginModal');
+    const successModal = document.getElementById('successModal');
+    const shiftEndModal = document.getElementById('shiftEndModal');
+    const pauseModal = document.getElementById('pauseModal');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resumeBtn = document.getElementById('resumeBtn');
+    const quitToMenuBtn = document.getElementById('quitToMenuBtn');
+
+    const multiplayerLobby = document.getElementById('multiplayerLobby');
+    const exitLobbyBtn = document.getElementById('exitLobbyBtn');
+    const roomContainer = document.getElementById('roomContainer');
+    const emptyRoomText = document.getElementById('emptyRoomText');
+    const createRoomBtn = document.getElementById('createRoomBtn');
+    const quickPlayBtn = document.getElementById('quickPlayBtn');
+
+    const pricingModal = document.getElementById('pricingModal');
+    const priceShelfTitle = document.getElementById('priceShelfTitle');
+    const currentPriceVal = document.getElementById('currentPriceVal');
+    const priceInput = document.getElementById('priceInput');
+    const savePriceBtn = document.getElementById('savePriceBtn');
+    const closePriceBtn = document.getElementById('closePriceBtn');
+
+    const roleScreen = document.getElementById('roleScreen');
+    const mainMenu = document.getElementById('mainMenu');
+    const gameViewport = document.getElementById('gameViewport');
+    const mapWorld = document.getElementById('mapWorld');
+    const player = document.getElementById('player');
+    const customersContainer = document.getElementById('customersContainer');
+
+    const storageRoomView = document.getElementById('storageRoomView');
+    const exitStorageBtn = document.getElementById('exitStorageBtn');
+    const restockView = document.getElementById('restockView');
+    const exitRestockBtn = document.getElementById('exitRestockBtn');
+
+    const timeUi = document.getElementById('timeUi');
+    const gameClockText = document.getElementById('gameClockText');
+    const holdingUi = document.getElementById('holdingUi');
+    const holdingName = document.getElementById('holdingName');
+    const holdingCount = document.getElementById('holdingCount');
+    const earningsUi = document.getElementById('earningsUi');
+    const totalEarningsText = document.getElementById('totalEarningsText');
+    const customerNotifyUi = document.getElementById('customerNotifyUi');
+    const queueCountText = document.getElementById('queueCountText');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const payHandView = document.getElementById('payHandView');
+    const payHandTitle = document.getElementById('payHandTitle');
+    const handCashG = document.getElementById('handCashG');
+    const handCardG = document.getElementById('handCardG');
+
+    const checkoutView = document.getElementById('checkoutView');
+    const checkoutItemsArea = document.getElementById('checkoutItemsArea');
+    const paymentMethodText = document.getElementById('paymentMethodText');
+    const custPaidRow = document.getElementById('custPaidRow');
+    const custPaidText = document.getElementById('custPaidText');
+    const totalPriceText = document.getElementById('totalPriceText');
+    const changeRow = document.getElementById('changeRow');
+    const changeText = document.getElementById('changeText');
+    const confirmCheckoutBtn = document.getElementById('confirmCheckoutBtn');
+    const exitCheckoutBtn = document.getElementById('exitCheckoutBtn');
+
+    const cashDrawerArea = document.getElementById('cashDrawerArea');
+    const cardTerminalArea = document.getElementById('cardTerminalArea');
+    const edcScreenText = document.getElementById('edcScreenText');
+    const edcOkBtn = document.getElementById('edcOkBtn');
+
+    const submitBtn = document.getElementById('submitLogin');
+    const usernameInput = document.getElementById('usernameInput');
+    const backToMenuBtn = document.getElementById('backToMenuBtn');
+    const summaryName = document.getElementById('summaryName');
+    const summaryEarnings = document.getElementById('summaryEarnings');
+
+    const mobileControls = document.getElementById('mobile-controls');
+    const joystickBase = document.getElementById('joystickBase');
+    const joystickStick = document.getElementById('joystickStick');
+
+    // ตัวแปรการดำเนินเกม
+    let playerX = 800, playerY = 500;
+    const playerRadius = 20;
+    const speed = 5;
+    const keys = {};
+    let isPlaying = false;
+    let isGamePaused = false;
+    let toastTimer = null;
+    let activeShelf = null;
+    let isItemSelected = false;
+    let shelfToSetPrice = null;
+
+    // ตัวแปรควบคุมการเปิดตั้งราคาเพียงครั้งเดียวตอนเดินชน
+    let lastPricedShelfId = null; 
+
+    let holdingItem = null;
+    let totalStoreEarnings = 0;
+
+    let customerPaidAmount = 0;
+    let currentChangeGiven = 0;
+
+    let totalCustomersToday = 0;
+    let customersSpawned = 0;
+    let activeCustomers = [];
+    let checkoutQueue = [];
+    let currentServingCustomer = null;
+    let createdRooms = [];
+
+    // ระบบ JoyStick มือถือ
+    let joystickVector = { x: 0, y: 0 };
+    let isDraggingJoystick = false;
+
+    // ระบบเวลาในเกม (00:00 - 05:00 น.)
+    let gameMinutes = 0;
+    let gameClockInterval = null;
+    const msPerGameMinute = 10000; 
+
+    // รายการเชลท์
+    const shelvesConfig = [
+      { id: 1, name: "บะหมี่กึ่ง", type: "เชลท์", item: "บะหมี่กึ่ง", price: 15, x: 100, y: 80, w: 350, h: 65, max: 16, current: 0, items: [] },
+      { id: 2, name: "ขนม", type: "เชลท์", item: "ขนม", price: 20, x: 100, y: 250, w: 350, h: 65, max: 16, current: 0, items: [] },
+      { id: 3, name: "อาหารสำเร็จรูป", type: "เชลท์", item: "อาหารสำเร็จรูป", price: 45, x: 550, y: 80, w: 350, h: 65, max: 16, current: 0, items: [] },
+      { id: 4, name: "อาหารกระป๋อง", type: "เชลท์", item: "อาหารกระป๋อง", price: 30, x: 550, y: 250, w: 350, h: 65, max: 16, current: 0, items: [] },
+      { id: 5, name: "น้ำ", type: "เชลท์", item: "น้ำ", price: 10, x: 1050, y: 100, w: 85, h: 400, max: 16, current: 0, items: [] },
+      { id: 6, name: "เครื่องดื่ม", type: "ตู้แช่", item: "เครื่องดื่ม", price: 25, x: 1420, y: 50, w: 90, h: 380, max: 16, current: 0, items: [] }
+    ];
+
+    function initFullStock() {
+      shelvesConfig.forEach(shelf => {
+        shelf.current = shelf.max;
+        shelf.items = Array(shelf.max).fill(shelf.item);
+      });
+    }
+
+    openLoginBtn.addEventListener('click', () => { loginModal.classList.remove('hidden'); openLoginBtn.classList.add('hidden'); mainMenu.classList.add('hidden'); });
+    closeLoginBtn.addEventListener('click', () => { loginModal.classList.add('hidden'); openLoginBtn.classList.remove('hidden'); mainMenu.classList.remove('hidden'); });
+
+    submitBtn.addEventListener('click', () => {
+      const name = usernameInput.value.trim();
+      if (name) {
+        localStorage.setItem('gameUsername', name);
+        loginModal.classList.add('hidden');
+        successModal.classList.remove('hidden');
+        openLoginBtn.textContent = name;
+      }
+    });
+
+    closeSuccessBtn.addEventListener('click', () => { successModal.classList.add('hidden'); openLoginBtn.classList.remove('hidden'); mainMenu.classList.remove('hidden'); });
+
+    // --- ระบบตรวจสอบการล็อกอินก่อนเข้าเล่นหลายคน ---
+    multiPlayerBtn.addEventListener('click', () => {
+      const username = localStorage.getItem('gameUsername');
+      if (!username) {
+        showToast("กรุณาลงชื่อเข้าใช้ก่อนเล่นหลายคน!");
+        setTimeout(() => {
+          loginModal.classList.remove('hidden');
+          openLoginBtn.classList.add('hidden');
+          mainMenu.classList.add('hidden');
+        }, 1000);
+      } else {
+        mainMenu.classList.add('hidden');
+        openLoginBtn.classList.add('hidden');
+        multiplayerLobby.classList.remove('hidden');
+        renderRoomList();
+      }
+    });
+
+    exitLobbyBtn.addEventListener('click', () => {
+      multiplayerLobby.classList.add('hidden');
+      openLoginBtn.classList.remove('hidden');
+      mainMenu.classList.remove('hidden');
+    });
+
+    function renderRoomList() {
+      roomContainer.innerHTML = '';
+      if (createdRooms.length === 0) {
+        roomContainer.appendChild(emptyRoomText);
+      } else {
+        createdRooms.forEach((room, index) => {
+          const roomCard = document.createElement('div');
+          roomCard.className = 'room-card';
+          roomCard.innerHTML = `
+            <span>ห้องของ ${room.host}</span>
+            <button class="join-btn" onclick="startActualGame()">เข้าร่วม</button>
+          `;
+          roomContainer.appendChild(roomCard);
+        });
+      }
+    }
+
+    createRoomBtn.addEventListener('click', () => {
+      const username = localStorage.getItem('gameUsername') || "ผู้เล่น";
+      createdRooms.push({ host: username });
+      renderRoomList();
+      showToast("สร้างห้องสำเร็จ!");
+    });
+
+    quickPlayBtn.addEventListener('click', () => {
+      if (createdRooms.length > 0) {
+        startActualGame();
+      } else {
+        showToast("ยังไม่มีห้องให้เข้าร่วม! กดปุ่ม 'สร้างห้อง' เพื่อเริ่ม");
+      }
+    });
+
+    singlePlayerBtn.addEventListener('click', () => {
+      startActualGame();
+    });
+
+    function startActualGame() {
+      multiplayerLobby.classList.add('hidden');
+      mainMenu.classList.add('hidden'); 
+      openLoginBtn.classList.add('hidden'); 
+      roleScreen.classList.remove('hidden');
+
+      setTimeout(() => {
+        roleScreen.classList.add('hidden'); 
+        gameViewport.classList.remove('hidden'); 
+        earningsUi.classList.remove('hidden');
+        timeUi.classList.remove('hidden');
+        pauseBtn.classList.remove('hidden');
+        mobileControls.classList.remove('hidden');
+        
+        isPlaying = true; 
+        isGamePaused = false;
+        
+        initFullStock();
+        updateBadges(); 
+        
+        totalCustomersToday = Math.floor(Math.random() * 21) + 30; 
+        customersSpawned = 0;
+        totalStoreEarnings = 0;
+        totalEarningsText.textContent = 0;
+
+        startGameClock();
+
+        requestAnimationFrame(gameLoop);
+        triggerCustomerGroup();
+      }, 3000);
+    }
+
+    closeRoleBtn.addEventListener('click', () => { roleScreen.classList.add('hidden'); openLoginBtn.classList.remove('hidden'); mainMenu.classList.remove('hidden'); });
+
+    // --- ระบบหยุดเกม (Pause Game) ---
+    function pauseGame() {
+      if (!isPlaying || isGamePaused) return;
+      isGamePaused = true;
+      isPlaying = false;
+      pauseModal.classList.remove('hidden');
+    }
+
+    function resumeGame() {
+      if (!isGamePaused) return;
+      isGamePaused = false;
+      isPlaying = true;
+      pauseModal.classList.add('hidden');
+      requestAnimationFrame(gameLoop);
+    }
+
+    pauseBtn.addEventListener('click', pauseGame);
+    resumeBtn.addEventListener('click', resumeGame);
+
+    quitToMenuBtn.addEventListener('click', () => {
+      isGamePaused = false;
+      isPlaying = false;
+      clearInterval(gameClockInterval);
+      
+      pauseModal.classList.add('hidden');
+      gameViewport.classList.add('hidden');
+      timeUi.classList.add('hidden');
+      earningsUi.classList.add('hidden');
+      holdingUi.classList.add('hidden');
+      pauseBtn.classList.add('hidden');
+      mobileControls.classList.add('hidden');
+      
+      activeCustomers.forEach(c => c.el.remove());
+      activeCustomers = [];
+      checkoutQueue = [];
+      updateQueueUI();
+
+      openLoginBtn.classList.remove('hidden');
+      mainMenu.classList.remove('hidden');
+    });
+
+    function startGameClock() {
+      gameMinutes = 0;
+      updateClockDisplay();
+      clearInterval(gameClockInterval);
+      gameClockInterval = setInterval(() => {
+        if (!isPlaying || isGamePaused) return;
+        gameMinutes++;
+        updateClockDisplay();
+
+        if (gameMinutes >= 300) {
+          endShift();
+        }
+      }, msPerGameMinute);
+    }
+
+    function updateClockDisplay() {
+      const h = Math.floor(gameMinutes / 60);
+      const m = gameMinutes % 60;
+      const hStr = String(h).padStart(2, '0');
+      const mStr = String(m).padStart(2, '0');
+      gameClockText.textContent = `${hStr}:${mStr}`;
+    }
+
+    function endShift() {
+      isPlaying = false;
+      clearInterval(gameClockInterval);
+
+      activeCustomers.forEach(c => c.el.remove());
+      activeCustomers = [];
+      checkoutQueue = [];
+      updateQueueUI();
+
+      const name = localStorage.getItem('gameUsername') || "พนักงาน";
+      summaryName.textContent = name;
+      summaryEarnings.textContent = totalStoreEarnings;
+
+      gameViewport.classList.add('hidden');
+      checkoutView.classList.add('hidden');
+      payHandView.classList.add('hidden');
+      storageRoomView.classList.add('hidden');
+      restockView.classList.add('hidden');
+      pricingModal.classList.add('hidden');
+      pauseBtn.classList.add('hidden');
+      mobileControls.classList.add('hidden');
+      
+      shiftEndModal.classList.remove('hidden');
+    }
+
+    backToMenuBtn.addEventListener('click', () => {
+      shiftEndModal.classList.add('hidden');
+      timeUi.classList.add('hidden');
+      earningsUi.classList.add('hidden');
+      holdingUi.classList.add('hidden');
+      openLoginBtn.classList.remove('hidden');
+      mainMenu.classList.remove('hidden');
+    });
+
+    function updateBadges() {
+      shelvesConfig.forEach(s => {
+        const badge = document.getElementById(`badge-${s.id}`);
+        const priceTag = document.getElementById(`price-${s.id}`);
+        if (badge) badge.textContent = `${s.current}/${s.max}`;
+        if (priceTag) priceTag.textContent = `${s.price} บาท`;
+      });
+    }
+
+    // --- ระบบตั้งราคา ---
+    function openPricingScreen(shelf) {
+      isPlaying = false;
+      shelfToSetPrice = shelf;
+      priceShelfTitle.textContent = `ตั้งราคาสินค้า: ${shelf.name}`;
+      currentPriceVal.textContent = shelf.price;
+      priceInput.value = shelf.price;
+      pricingModal.classList.remove('hidden');
+    }
+
+    function closePricingModalAndResume() {
+      pricingModal.classList.add('hidden');
+      if (shelfToSetPrice) {
+        lastPricedShelfId = shelfToSetPrice.id; // บันทึกว่าเพิ่งปิดหน้าตั้งราคาของเชลฟ์นี้ไป
+      }
+      isPlaying = true;
+      requestAnimationFrame(gameLoop);
+    }
+
+    savePriceBtn.addEventListener('click', () => {
+      const newPrice = parseInt(priceInput.value);
+      if (!isNaN(newPrice) && newPrice >= 0) {
+        shelfToSetPrice.price = newPrice;
+        updateBadges();
+        showToast(`อัปเดตราคา ${shelfToSetPrice.name} เป็น ${newPrice} บาท!`);
+      } else {
+        showToast("กรุณากรอกราคาที่ถูกต้อง!");
+      }
+      closePricingModalAndResume();
+    });
+
+    closePriceBtn.addEventListener('click', () => {
+      closePricingModalAndResume();
+    });
+
+    function triggerCustomerGroup() {
+      if (customersSpawned >= totalCustomersToday || gameMinutes >= 300) return;
+
+      let remaining = totalCustomersToday - customersSpawned;
+      let groupSize = Math.floor(Math.random() * 8) + 3;
+      if (groupSize > remaining) groupSize = remaining;
+
+      for (let i = 0; i < groupSize; i++) {
+        setTimeout(() => {
+          if (isPlaying && !isGamePaused && gameMinutes < 300) spawnSingleCustomer();
+        }, i * 600);
+      }
+
+      const nextDelay = Math.floor(Math.random() * 10000) + 12000;
+      setTimeout(triggerCustomerGroup, nextDelay);
+    }
+
+    function spawnSingleCustomer() {
+      const custEl = document.createElement('div');
+      custEl.className = 'customer';
+      customersContainer.appendChild(custEl);
+
+      const targetShelf = shelvesConfig[Math.floor(Math.random() * shelvesConfig.length)];
+      const isCardPayment = Math.random() < 0.4;
+
+      const customerObj = {
+        id: Date.now() + Math.random(),
+        el: custEl,
+        x: 50,
+        y: 300,
+        targetShelf: targetShelf,
+        cart: [],
+        paymentMethod: isCardPayment ? 'card' : 'cash',
+        state: 'walking_to_shelf'
+      };
+
+      activeCustomers.push(customerObj);
+      customersSpawned++;
+    }
+
+    function updateCustomersAI() {
+      activeCustomers.forEach((c) => {
+        c.el.style.left = c.x + 'px';
+        c.el.style.top = c.y + 'px';
+
+        if (c.state === 'walking_to_shelf') {
+          const targetX = c.targetShelf.x + 50;
+          const targetY = c.targetShelf.y + 120;
+
+          moveCustomer(c, targetX, targetY, () => {
+            c.state = 'buying';
+            setTimeout(() => {
+              if (c.targetShelf.current > 0) {
+                const itemIdx = c.targetShelf.items.findIndex(i => i !== null);
+                if (itemIdx !== -1) {
+                  const boughtItem = c.targetShelf.items[itemIdx];
+                  c.targetShelf.items[itemIdx] = null;
+                  c.targetShelf.current--;
+                  c.cart.push({ name: boughtItem, price: c.targetShelf.price });
+                  updateBadges();
+
+                  c.state = 'walking_to_counter';
+                  checkoutQueue.push(c);
+                  updateQueueUI();
+                }
+              } else {
+                showToast(`ลูกค้าไม่พบสินค้าที่ ${c.targetShelf.name}!`);
+                c.state = 'walking_to_exit';
+              }
+            }, 1200);
+          });
+        } 
+        else if (c.state === 'walking_to_counter') {
+          const queueIndex = checkoutQueue.indexOf(c);
+          const targetX = 640 - (queueIndex * 45); 
+          const targetY = 680;
+
+          moveCustomer(c, targetX, targetY, () => {
+            if (queueIndex === 0) {
+              c.state = 'waiting_counter';
+            }
+          });
+        } 
+        else if (c.state === 'walking_to_exit') {
+          const exitX = 50;
+          const exitY = 300;
+
+          moveCustomer(c, exitX, exitY, () => {
+            c.state = 'finished';
+            c.el.remove();
+          });
+        }
+      });
+
+      activeCustomers = activeCustomers.filter(c => c.state !== 'finished');
+    }
+
+    function moveCustomer(c, tx, ty, onArrive) {
+      const dx = tx - c.x;
+      const dy = ty - c.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < 5) {
+        c.x = tx; c.y = ty;
+        onArrive();
+      } else {
+        c.x += (dx / dist) * 3;
+        c.y += (dy / dist) * 3;
+      }
+    }
+
+    function updateQueueUI() {
+      if (checkoutQueue.length > 0) {
+        customerNotifyUi.classList.remove('hidden');
+        queueCountText.textContent = checkoutQueue.length;
+      } else {
+        customerNotifyUi.classList.add('hidden');
+      }
+    }
+
+    payHandView.addEventListener('click', () => {
+      payHandView.classList.add('hidden');
+      openCheckoutScreen();
+    });
+
+    function openCheckoutScreen() {
+      if (checkoutQueue.length === 0) return;
+      currentServingCustomer = checkoutQueue[0];
+
+      checkoutView.classList.remove('hidden');
+      checkoutItemsArea.innerHTML = '';
+
+      let total = 0;
+      currentServingCustomer.cart.forEach(item => {
+        total += item.price;
+        const itemBox = document.createElement('div');
+        itemBox.className = 'item-on-counter';
+        itemBox.style.whiteSpace = 'pre-line';
+        itemBox.textContent = `${item.name}\n${item.price} บาท`;
+        checkoutItemsArea.appendChild(itemBox);
+      });
+
+      totalPriceText.textContent = total;
+
+      if (currentServingCustomer.paymentMethod === 'card') {
+        paymentMethodText.textContent = "วิธีชำระ: บัตรเครดิต";
+        custPaidRow.classList.add('hidden');
+        changeRow.classList.add('hidden');
+
+        cashDrawerArea.classList.add('hidden');
+        cardTerminalArea.classList.remove('hidden');
+
+        edcScreenText.textContent = `ยอดชำระ\n${total} บาท`;
+      } else {
+        paymentMethodText.textContent = "วิธีชำระ: เงินสด";
+        custPaidRow.classList.remove('hidden');
+        changeRow.classList.remove('hidden');
+
+        cardTerminalArea.classList.add('hidden');
+        cashDrawerArea.classList.remove('hidden');
+
+        if (total <= 20) customerPaidAmount = 20;
+        else if (total <= 50) customerPaidAmount = 50;
+        else if (total <= 100) customerPaidAmount = 100;
+        else if (total <= 500) customerPaidAmount = 500;
+        else customerPaidAmount = 1000;
+
+        currentChangeGiven = 0;
+        custPaidText.textContent = customerPaidAmount;
+        changeText.textContent = currentChangeGiven;
+
+        confirmCheckoutBtn.textContent = "ยืนยันเงินทอน";
+        confirmCheckoutBtn.style.backgroundColor = "";
+      }
+    }
+
+    edcOkBtn.addEventListener('click', () => {
+      edcScreenText.textContent = "กำลังอนุมัติ...";
+      setTimeout(() => {
+        edcScreenText.textContent = "สำเร็จ!";
+        showToast("ชำระผ่านบัตรเครดิตเรียบร้อย!");
+
+        setTimeout(() => {
+          finishCheckoutAndReturn();
+        }, 800);
+      }, 800);
+    });
+
+    function addChange(amount) {
+      currentChangeGiven += amount;
+      changeText.textContent = currentChangeGiven;
+    }
+
+    confirmCheckoutBtn.addEventListener('click', () => {
+      if (confirmCheckoutBtn.textContent.includes("เสร็จสิ้น")) {
+        finishCheckoutAndReturn();
+        return;
+      }
+
+      if (!currentServingCustomer) return;
+
+      const total = currentServingCustomer.cart.reduce((sum, i) => sum + i.price, 0);
+      const expectedChange = customerPaidAmount - total;
+
+      if (currentChangeGiven === expectedChange) {
+        showToast("คิดเงินถูกต้อง!");
+        confirmCheckoutBtn.textContent = "เสร็จสิ้น (กดเพื่อกลับ)";
+        confirmCheckoutBtn.style.backgroundColor = "#4caf50";
+      } else {
+        showToast(`เงินทอนไม่ถูกต้อง! (ต้องทอน ${expectedChange} บาท)`);
+        currentChangeGiven = 0;
+        changeText.textContent = 0;
+      }
+    });
+
+    function finishCheckoutAndReturn() {
+      checkoutView.classList.add('hidden');
+      gameViewport.classList.remove('hidden');
+
+      if (currentServingCustomer) {
+        const earnedThisSale = currentServingCustomer.cart.reduce((sum, item) => sum + item.price, 0);
+        totalStoreEarnings += earnedThisSale;
+        totalEarningsText.textContent = totalStoreEarnings;
+
+        currentServingCustomer.state = 'walking_to_exit';
+        checkoutQueue.shift();
+        currentServingCustomer = null;
+        updateQueueUI();
+      }
+
+      confirmCheckoutBtn.textContent = "ยืนยันเงินทอน";
+      confirmCheckoutBtn.style.backgroundColor = "";
+
+      isPlaying = true;
+      requestAnimationFrame(gameLoop);
+    }
+
+    exitCheckoutBtn.addEventListener('click', () => {
+      finishCheckoutAndReturn();
+    });
+
+    document.querySelectorAll('.item-box').forEach(box => {
+      box.addEventListener('click', () => {
+        const itemName = box.getAttribute('data-item');
+        const shelfId = parseInt(box.getAttribute('data-shelf'));
+
+        holdingItem = { name: itemName, targetShelf: shelfId, count: 4 };
+        holdingName.textContent = "ลัง" + itemName;
+        holdingCount.textContent = holdingItem.count;
+        holdingUi.classList.remove('hidden');
+
+        storageRoomView.classList.add('hidden'); gameViewport.classList.remove('hidden');
+        playerX = 1450; playerY = 650; isPlaying = true; requestAnimationFrame(gameLoop);
+      });
+    });
+
+    exitStorageBtn.addEventListener('click', () => {
+      storageRoomView.classList.add('hidden'); gameViewport.classList.remove('hidden');
+      playerX = 1450; playerY = 650; isPlaying = true; requestAnimationFrame(gameLoop);
+    });
+
+    exitRestockBtn.addEventListener('click', () => {
+      restockView.classList.add('hidden'); gameViewport.classList.remove('hidden');
+      updateBadges(); isPlaying = true; requestAnimationFrame(gameLoop);
+    });
+
+    function showToast(text) {
+      toastMsg.textContent = text; toastMsg.classList.remove('hidden');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastMsg.classList.add('hidden'); }, 1800);
+    }
+
+    function openRestockScreen(shelf) {
+      isPlaying = false; activeShelf = shelf; isItemSelected = false;
+      gameViewport.classList.add('hidden'); restockView.classList.remove('hidden');
+      restockTag.textContent = `${shelf.name} (${shelf.current}/${shelf.max})`;
+      renderBoxItems(); renderShelfSlots();
+    }
+
+    function renderShelfSlots() {
+      shelfGrid.innerHTML = '';
+      for (let r = 0; r < 4; r++) {
+        const row = document.createElement('div'); row.className = 'shelf-row';
+        for (let c = 0; c < 4; c++) {
+          const index = r * 4 + c;
+          const slot = document.createElement('div'); slot.className = 'shelf-slot';
+
+          if (activeShelf.items[index]) {
+            slot.classList.add('filled'); slot.style.backgroundColor = '#feca57'; slot.textContent = activeShelf.items[index];
+          } else {
+            slot.textContent = 'ว่าง';
+            if (isItemSelected) slot.classList.add('selectable');
+            slot.addEventListener('click', () => {
+              if (isItemSelected && holdingItem && holdingItem.count > 0) placeItemToSlot(index);
+            });
+          }
+          row.appendChild(slot);
+        }
+        shelfGrid.appendChild(row);
+      }
+    }
+
+    function renderBoxItems() {
+      boxContainer.innerHTML = '';
+      if (!holdingItem || holdingItem.count <= 0) {
+        boxContainer.innerHTML = '<div style="color:#666; font-size:1.1rem; text-align:center;">สินค้าหมดกล่องแล้ว</div>';
+        return;
+      }
+      for (let i = 0; i < holdingItem.count; i++) {
+        const chip = document.createElement('div'); chip.className = 'box-item-chip';
+        chip.style.backgroundColor = '#feca57'; chip.textContent = holdingItem.name;
+        if (i === 0 && isItemSelected) chip.classList.add('selected');
+        chip.addEventListener('click', () => { isItemSelected = !isItemSelected; renderBoxItems(); renderShelfSlots(); });
+        boxContainer.appendChild(chip);
+      }
+    }
+
+    function placeItemToSlot(index) {
+      activeShelf.items[index] = holdingItem.name;
+      activeShelf.current++; holdingItem.count--;
+      holdingCount.textContent = holdingItem.count;
+      restockTag.textContent = `${activeShelf.name} (${activeShelf.current}/${activeShelf.max})`;
+      isItemSelected = false;
+
+      if (holdingItem.count <= 0) {
+        holdingItem = null; holdingUi.classList.add('hidden');
+      }
+      renderBoxItems(); renderShelfSlots();
+    }
+
+    // --- ระบบ Virtual Joystick บนมือถือ ---
+    function handleJoystickStart(e) {
+      isDraggingJoystick = true;
+      handleJoystickMove(e);
+    }
+
+    function handleJoystickMove(e) {
+      if (!isDraggingJoystick) return;
+      const touch = e.touches ? e.touches[0] : e;
+      const rect = joystickBase.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      let dx = touch.clientX - centerX;
+      let dy = touch.clientY - centerY;
+      const distance = Math.hypot(dx, dy);
+      const maxRadius = 35;
+
+      if (distance > maxRadius) {
+        dx = (dx / distance) * maxRadius;
+        dy = (dy / distance) * maxRadius;
+      }
+
+      joystickStick.style.left = `${35 + dx}px`;
+      joystickStick.style.top = `${35 + dy}px`;
+
+      joystickVector.x = dx / maxRadius;
+      joystickVector.y = dy / maxRadius;
+    }
+
+    function handleJoystickEnd() {
+      isDraggingJoystick = false;
+      joystickStick.style.left = '35px';
+      joystickStick.style.top = '35px';
+      joystickVector = { x: 0, y: 0 };
+    }
+
+    joystickBase.addEventListener('touchstart', handleJoystickStart, { passive: false });
+    document.addEventListener('touchmove', handleJoystickMove, { passive: false });
+    document.addEventListener('touchend', handleJoystickEnd);
+
+    joystickBase.addEventListener('mousedown', handleJoystickStart);
+    document.addEventListener('mousemove', handleJoystickMove);
+    document.addEventListener('mouseup', handleJoystickEnd);
+
+    window.addEventListener('keydown', (e) => { 
+      keys[e.key.toLowerCase()] = true; 
+      if (e.key === 'Escape') {
+        if (isGamePaused) resumeGame();
+        else pauseGame();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    // คำนวณการชนกันระหว่างวงกลมตัวละคร กับ สี่เหลี่ยมตู้สินค้า (Circle-Rectangle Collision)
+    function checkCircleRectCollision(cx, cy, radius, rx, ry, rw, rh) {
+      const closestX = Math.max(rx, Math.min(cx, rx + rw));
+      const closestY = Math.max(ry, Math.min(cy, ry + rh));
+
+      const distanceX = cx - closestX;
+      const distanceY = cy - closestY;
+
+      const distanceSquared = (distanceX * distanceX) + (distanceY * distanceY);
+      return distanceSquared < (radius * radius);
+    }
+
+    function gameLoop() {
+      if (!isPlaying || isGamePaused) return;
+
+      // การเคลื่อนที่ผ่าน คีย์บอร์ด หรือ Joystick มือถือ
+      let moveDirX = 0;
+      let moveDirY = 0;
+
+      if (keys['w'] || keys['arrowup']) moveDirY -= 1;
+      if (keys['s'] || keys['arrowdown']) moveDirY += 1;
+      if (keys['a'] || keys['arrowleft']) moveDirX -= 1;
+      if (keys['d'] || keys['arrowright']) moveDirX += 1;
+
+      if (joystickVector.x !== 0 || joystickVector.y !== 0) {
+        moveDirX = joystickVector.x;
+        moveDirY = joystickVector.y;
+      }
+
+      playerX += moveDirX * speed;
+      playerY += moveDirY * speed;
+
+      playerX = Math.max(30, Math.min(1570, playerX));
+      playerY = Math.max(30, Math.min(870, playerY));
+
+      player.style.left = playerX + 'px'; player.style.top = playerY + 'px';
+
+      const cameraX = (gameViewport.clientWidth / 2) - playerX;
+      const cameraY = (gameViewport.clientHeight / 2) - playerY;
+      mapWorld.style.transform = `translate(${cameraX}px, ${cameraY}px)`;
+
+      updateCustomersAI();
+
+      if (playerX >= 1480 && playerY >= 570 && playerY <= 730) {
+        isPlaying = false; gameViewport.classList.add('hidden'); storageRoomView.classList.remove('hidden'); return;
+      }
+
+      if (checkoutQueue.length > 0 && checkoutQueue[0].state === 'waiting_counter') {
+        if (playerX >= 450 && playerX <= 830 && playerY >= 650 && playerY <= 790) {
+          isPlaying = false;
+          gameViewport.classList.add('hidden');
+
+          const firstCust = checkoutQueue[0];
+          if (firstCust.paymentMethod === 'card') {
+            payHandTitle.textContent = "ลูกค้ายื่นบัตรเครดิตให้คุณ (คลิกหน้าจอเพื่อดำเนินการ)";
+            handCashG.classList.add('hidden');
+            handCardG.classList.remove('hidden');
+          } else {
+            payHandTitle.textContent = "ลูกค้ายื่นเงินให้คุณ (คลิกหน้าจอเพื่อดำเนินการคิดเงิน)";
+            handCardG.classList.add('hidden');
+            handCashG.classList.remove('hidden');
+          }
+
+          payHandView.classList.remove('hidden');
+          return;
+        }
+      }
+
+      // ระบบตรวจจับการชนตู้สินค้า และป้องกันเปิดหน้าต่างตั้งราคาซ้ำ
+      let isCollidingAnyShelf = false;
+
+      shelvesConfig.forEach(shelf => {
+        const storeX = shelf.x + 50; 
+        const storeY = shelf.y + 50;
+
+        const isColliding = checkCircleRectCollision(
+          playerX, playerY, playerRadius,
+          storeX, storeY, shelf.w, shelf.h
+        );
+
+        if (isColliding) {
+          isCollidingAnyShelf = true;
+
+          if (holdingItem && holdingItem.targetShelf === shelf.id) {
+            openRestockScreen(shelf);
+          } else if (!holdingItem) {
+            // จะเปิดหน้าตั้งราคาเฉพาะเมื่อ ไม่ใช่เชลฟ์เดิมที่เพิ่งกดปิดไป
+            if (lastPricedShelfId !== shelf.id) {
+              openPricingScreen(shelf);
+            }
+          }
+        }
+      });
+
+      // เมื่อตัวละครเดินถอยออกจากเชลฟ์เดิม ล้างค่าความจำ เพื่อให้กดเปิดตั้งราคาใหม่ได้ในครั้งถัดไป
+      if (!isCollidingAnyShelf) {
+        lastPricedShelfId = null;
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+  </script>
+</body>
+              </html>
